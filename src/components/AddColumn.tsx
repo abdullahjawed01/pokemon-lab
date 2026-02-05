@@ -27,16 +27,17 @@ export default function AddColumn() {
         onChange={(e) =>
           setName(e.target.value)
         }
-        className="border px-1"
+        className="border px-1 rounded-xl"
       />
 
       <select
+      className="cursor-pointer border rounded-xl mx-2 px-2 "
         value={type}
         onChange={(e) =>
           setType(e.target.value)
         }
       >
-        <option value="">Type</option>
+        <option  value="">Type</option>
         <option value="text">
           Text
         </option>
@@ -50,7 +51,7 @@ export default function AddColumn() {
 
       <button
         onClick={handleAdd}
-        className="bg-purple-600/80 hover:bg-purple-500 text-white px-2"
+        className="cursor-pointer bg-purple-600/80 hover:bg-purple-500 text-white px-3 rounded "
       >
         Add
       </button>

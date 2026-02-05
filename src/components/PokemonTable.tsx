@@ -1,245 +1,157 @@
 "use client";
 
-import {
-  useReactTable,
-  getCoreRowModel,
-  flexRender,
-} from "@tanstack/react-table";
-
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useState, useMemo } from "react";
 
 import { usePokemonStore } from "@/store/pokemonStore";
-
-import {
-  useRef,
-  useMemo,
-  useState,
-  useCallback,
-  useEffect,
-} from "react";
-
-import Modal from "./Modal";
-import PokemonDetails from "./PokemonDetails";
-import SpritePreview from "./SpritePreview";
+import PokemonCard from "./PokemonCard";
 
 import { Pokemon } from "@/types/pokemon";
 
 export default function PokemonTable() {
-  /* ===============================
-     Store
-  ================================*/
-  const data = usePokemonStore((s) => s.data);
-
-  const updateCell =
-    usePokemonStore.getState().updateCell;
-
-  /* ===============================
-     State
-  ================================*/
-  const [selected, setSelected] =
-    useState<Pokemon | null>(null);
-
-  const [limit, setLimit] = useState(50);
-
-  const parentRef =
-    useRef<HTMLDivElement>(null);
-
-  /* ===============================
-     Visible Data
-  ================================*/
-  const visibleData = useMemo(() => {
-    return data.slice(0, limit);
-  }, [data, limit]);
-
-  /* ===============================
-     Stable Update
-  ================================*/
-  const handleUpdate = useCallback(
-    (
-      id: number,
-      key: string,
-      value: string
-    ) => {
-      updateCell(id, key, value);
-    },
-    []
+  const data = usePokemonStore(
+    (s) => s.data
   );
 
-  /* ===============================
-     Columns (Memo Once)
-  ================================*/
-  const columns = useMemo(() => {
-    if (!visibleData.length) return [];
+  const [openId, setOpenId] =
+    useState<number | null>(null);
 
-    const keys = Object.keys(
-      visibleData[0]
+  const [search, setSearch] =
+    useState("");
+
+  /* ===============================
+     Filtered Data
+  ================================*/
+  const filteredData = useMemo(() => {
+    if (!search.trim()) return data;
+
+    const q = search.toLowerCase();
+
+    return data.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q)
     );
+  }, [data, search]);
 
-    return keys.map((key) => {
-      if (key === "sprite") {
-        return {
-          accessorKey: key,
-          header: "Sprite",
-
-          cell: ({ row }: any) => (
-            <SpritePreview
-              src={row.original.sprite}
-              name={row.original.name}
-            />
-          ),
-        };
-      }
-
-      return {
-        accessorKey: key,
-        header: key,
-
-        cell: ({ row, getValue }: any) => (
-          <input
-            defaultValue={getValue() ?? ""}
-            onBlur={(e) =>
-              handleUpdate(
-                row.original.id,
-                key,
-                e.target.value
-              )
-            }
-            onClick={() =>
-              setSelected(row.original)
-            }
-            className="bg-black/40 border border-white/10 text-gray-100 px-2 py-1 rounded focus:ring-2 focus:ring-cyan-500 outline-none w-full"
-          />
-        ),
-      };
-    });
-  }, [visibleData]);
-
-  /* ===============================
-     Table
-  ================================*/
-  const table = useReactTable({
-    data: visibleData,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
-
-  const rows = table.getRowModel().rows;
-
-  /* ===============================
-     Virtualizer
-  ================================*/
-  const virtualizer = useVirtualizer({
-    count: rows.length,
-
-    getScrollElement: () =>
-      parentRef.current,
-
-    estimateSize: () => 45,
-
-    overscan: 8,
-  });
-
-  /* ===============================
-     Empty
-  ================================*/
   if (!data.length) {
     return (
-      <p className="text-center text-gray-400 mt-10">
+      <p className="text-center mt-10 text-gray-400">
         No Pokémon loaded
       </p>
     );
   }
 
-  /* ===============================
-     Render
-  ================================*/
   return (
-    <>
-      {/* Modal */}
-      <Modal
-        open={!!selected}
-        onClose={() => setSelected(null)}
-      >
-        {selected && (
-          <PokemonDetails pokemon={selected} />
-        )}
-      </Modal>
+    <div className="space-y-4">
+
+      {/* Search Bar */}
+      <div className="flex justify-center">
+
+        <input
+          type="text"
+          placeholder="🔍 Search Pokémon (name or type)..."
+          value={search}
+          onChange={(e) =>
+            setSearch(e.target.value)
+          }
+          className="
+            w-full
+            max-w-md
+            px-4
+            py-2
+            rounded-lg
+            bg-gray-900
+            text-white
+            border
+            border-white/10
+            focus:border-cyan-400
+            focus:ring-2
+            focus:ring-cyan-400/40
+            outline-none
+            transition
+          "
+        />
+      </div>
 
       {/* Table */}
-      <div
-        ref={parentRef}
-        className="h-600px overflow-auto rounded-xl bg-black/40 border border-white/10 shadow-2xl backdrop-blur"
-      >
+      <div className="max-h-[600px] overflow-auto bg-gray-950 rounded-xl shadow-2xl border border-white/10">
+
         {/* Header */}
-        <div className="sticky top-0 z-10 flex bg-black/70 border-b border-white/10 text-cyan-400 font-semibold text-sm">
-          {table
-            .getHeaderGroups()[0]
-            ?.headers.map((header) => (
+        <div className="sticky top-0 z-10 bg-gray-900 flex font-semibold text-cyan-400 border-b border-white/10">
+
+          {Object.keys(data[0]).map(
+            (k) => (
               <div
-                key={header.id}
-                className="w-40 p-2"
+                key={k}
+                className="w-40 p-3 uppercase text-xs"
               >
-                {flexRender(
-                  header.column.columnDef
-                    .header,
-                  header.getContext()
-                )}
+                {k}
               </div>
-            ))}
+            )
+          )}
         </div>
 
         {/* Rows */}
-        {virtualizer
-          .getVirtualItems()
-          .map((v) => {
-            const row = rows[v.index];
+        {filteredData.map((p: Pokemon) => {
+          const open = openId === p.id;
 
-            return (
+          return (
+            <div key={p.id}>
+
+              {/* Row */}
               <div
-                key={row.id}
-                className="flex border-b border-white/5 hover:bg-cyan-500/10 transition cursor-pointer"
                 onClick={() =>
-                  setSelected(row.original)
+                  setOpenId(open ? null : p.id)
                 }
+                className="
+                  flex
+                  border-b
+                  border-white/5
+                  hover:bg-cyan-500/10
+                  cursor-pointer
+                  transition
+                "
               >
-                {row
-                  .getVisibleCells()
-                  .map((cell) => (
+                {Object.entries(p).map(
+                  ([key, value], i) => (
                     <div
-                      key={cell.id}
-                      className="w-40 p-2 text-sm text-gray-200"
+                      key={i}
+                      className="w-40 p-3 text-sm text-gray-200"
                     >
-                      {flexRender(
-                        cell.column.columnDef
-                          .cell,
-                        cell.getContext()
+                      {key === "sprite" ? (
+                        <img
+                          src={
+                            (value as string) ||
+                            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png"
+                          }
+                          alt={p.name}
+                          className="w-12 h-12 mx-auto"
+                        />
+                      ) : (
+                        String(value)
                       )}
                     </div>
-                  ))}
+                  )
+                )}
               </div>
-            );
-          })}
-      </div>
 
-      {/* Show More */}
-      {limit < data.length && (
-        <div className="text-center mt-4">
-          <button
-            onClick={() =>
-              setLimit((l) => l + 50)
-            }
-            className="bg-cyan-600/80 hover:bg-cyan-500 text-black font-semibold px-5 py-2 rounded-lg shadow-lg hover:shadow-cyan-500/40 transition"
-          >
-            Show More
-          </button>
+              {/* Expanded Card */}
+              {open && (
+                <div className="p-4 bg-gray-900 border-b border-cyan-500/20">
+                  <PokemonCard pokemon={p} />
+                </div>
+              )}
+            </div>
+          );
+        })}
 
-          <p className="text-sm text-gray-500 mt-2">
-            Showing{" "}
-            {Math.min(limit, data.length)} of{" "}
-            {data.length}
+        {/* No Results */}
+        {filteredData.length === 0 && (
+          <p className="text-center text-gray-400 py-10">
+            No Pokémon found 😢
           </p>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 }

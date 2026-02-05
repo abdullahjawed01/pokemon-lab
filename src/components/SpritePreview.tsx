@@ -31,7 +31,7 @@ export default function SpritePreview({
           <img
             src={src}
             alt={name}
-            className="w-32 h-32 drop-shadow-[0_0_20px_cyan]"
+            className="w-50 h-32 drop-shadow-[0_0_20px_cyan]"
 
           />
         </div>

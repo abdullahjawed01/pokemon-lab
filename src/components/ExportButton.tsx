@@ -28,7 +28,7 @@ export default function ExportButton() {
   return (
     <button
       onClick={handleExport}
-      className="bg-emerald-600/80 hover:bg-emerald-500 text-white px-3 py-2 rounded"
+      className="cursor-pointer bg-emerald-600/80 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl"
     >
       Export CSV
     </button>

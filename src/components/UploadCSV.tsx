@@ -21,8 +21,10 @@ export default function UploadCSV() {
 
   return (
     <input
+    className="pt-2 cursor-pointer"
       type="file"
       accept=".csv"
+      
       onChange={(e) =>
         e.target.files &&
         handleFile(e.target.files[0])

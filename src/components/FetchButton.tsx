@@ -1,56 +1,151 @@
 "use client";
 
-import { usePokemonQuery } from "@/hooks/usePokemonQuery";
+import { useState } from "react";
 import { usePokemonStore } from "@/store/pokemonStore";
 
-export default function FetchButton() {
-  const { data, isLoading } = usePokemonQuery();
+const PAGE = 50;
 
+export default function FetchButton() {
   const setData = usePokemonStore(
     (s) => s.setData
   );
 
-  const handleFetch = async () => {
-    if (!data) return;
+  const [loading, setLoading] =
+    useState(false);
 
-    const detailed = await Promise.all(
-      data.map(async (p: any) => {
-        const res = await fetch(p.url);
-        const json = await res.json();
+  const [progress, setProgress] =
+    useState(0);
 
-        return {
-          id: json.id,
-          name: json.name,
-          sprite:
-            json.sprites.front_default,
-          types: json.types
-            .map((t: any) => t.type.name)
-            .join(" / "),
+  async function handleFetch() {
+    if (loading) return;
 
-          hp: json.stats[0].base_stat,
-          attack: json.stats[1].base_stat,
-          defense: json.stats[2].base_stat,
-          spAttack:
-            json.stats[3].base_stat,
-          spDefense:
-            json.stats[4].base_stat,
-          speed: json.stats[5].base_stat,
-        };
-      })
-    );
+    try {
+      setLoading(true);
+      setProgress(0);
 
-    setData(detailed);
-  };
+      /* Get count */
+      const metaRes = await fetch(
+        "https://pokeapi.co/api/v2/pokemon?limit=1"
+      );
+
+      const meta = await metaRes.json();
+
+      const total = meta.count;
+
+      const pages = Math.ceil(
+        total / PAGE
+      );
+
+      const all: any[] = [];
+
+      for (let i = 0; i < pages; i++) {
+        const offset = i * PAGE;
+
+        const listRes = await fetch(
+          `https://pokeapi.co/api/v2/pokemon?limit=${PAGE}&offset=${offset}`
+        );
+
+        const list = await listRes.json();
+
+        const detailed = await Promise.all(
+          list.results.map(async (p: any) => {
+            const r = await fetch(p.url);
+            return r.json();
+          })
+        );
+
+        const formatted = detailed.map(
+          (p: any) => ({
+            id: p.id,
+            name: p.name,
+
+            // ✅ Sprite fix
+            sprite:
+              p.sprites.other[
+                "official-artwork"
+              ]?.front_default ||
+              p.sprites.front_default ||
+              p.sprites.other.dream_world
+                ?.front_default ||
+              "",
+
+            type: p.types
+              .map((t: any) => t.type.name)
+              .join(" / "),
+
+            hp: p.stats[0]?.base_stat ?? 0,
+            attack:
+              p.stats[1]?.base_stat ?? 0,
+            defense:
+              p.stats[2]?.base_stat ?? 0,
+
+            spAttack:
+              p.stats[3]?.base_stat ?? 0,
+            spDefense:
+              p.stats[4]?.base_stat ?? 0,
+
+            speed:
+              p.stats[5]?.base_stat ?? 0,
+
+            height: p.height,
+            weight: p.weight,
+          })
+        );
+
+        all.push(...formatted);
+
+        setProgress(
+          Math.round(((i + 1) / pages) * 100)
+        );
+      }
+
+      setData(all);
+    } catch (e) {
+      console.error(e);
+      alert("Fetch failed");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <button
-      onClick={handleFetch}
-      className="bg-cyan-600/80 hover:bg-cyan-500 text-black font-semibold px-4 py-2 rounded-lg shadow-lg hover:shadow-cyan-500/30 transition"
+    <div className="flex flex-col items-center gap-2">
 
-    >
-      {isLoading
-        ? "Loading..."
-        : "Fetch Pokedex"}
-    </button>
+      <button
+        onClick={handleFetch}
+        disabled={loading}
+        className="
+          bg-cyan-600
+          hover:bg-cyan-500
+          disabled:opacity-50
+          text-black
+          font-semibold
+          px-5 py-2
+          rounded-lg
+          shadow-lg
+        "
+      >
+        {loading
+          ? "Loading..."
+          : "Fetch Pokédex"}
+      </button>
+
+      {loading && (
+        <>
+          <div className="w-48 h-2 bg-gray-700 rounded overflow-hidden">
+            <div
+              className="h-full bg-cyan-400"
+              style={{
+                width: `${progress}%`,
+              }}
+            />
+          </div>
+
+          <p className="text-xs text-gray-400">
+            {progress}%
+          </p>
+        </>
+      )}
+    </div>
   );
 }

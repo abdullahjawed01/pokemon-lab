@@ -1,37 +1,171 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📱 Pokédex Dashboard
 
-## Getting Started
+A modern Pokédex web application built with Next.js, React, Zustand, and Tailwind CSS.  
+This app fetches Pokémon data from PokeAPI and displays it in an interactive dashboard with search, animations, and expandable cards.
 
-First, run the development server:
+---
+
+## 🚀 Features
+
+- Fetch all Pokémon from PokeAPI
+- Display Pokémon in a table
+- Render sprites as images (not URLs)
+- Expandable Pokédex-style detail cards
+- Smooth animations using Framer Motion
+- Real-time search by name and type
+- Dark theme UI
+- Global state management with Zustand
+- Optimized performance with batching
+
+---
+
+## 🛠 Tech Stack
+
+- Next.js (App Router)
+- React (TypeScript)
+- Tailwind CSS
+- Zustand
+- Framer Motion
+- PokeAPI
+
+---
+
+## 📂 Project Structure
+
+```
+src/
+├── app/
+│   └── page.tsx
+├── components/
+│   ├── FetchButton.tsx
+│   ├── PokemonTable.tsx
+│   └── PokemonCard.tsx
+├── store/
+│   └── pokemonStore.ts
+├── types/
+│   └── pokemon.ts
+```
+
+---
+
+## ⚙️ Installation
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/abdullahjawed01/pokedex-dashboard.git
+cd pokedex-dashboard
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open in browser:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🏗 Build for Production
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📡 API
 
-## Deploy on Vercel
+This project uses:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+https://pokeapi.co/api/v2/pokemon
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# pokemon-lab
+Data includes:
+- Name
+- Sprite
+- Type
+- Stats
+- Height
+- Weight
+
+---
+
+## 🔍 Search
+
+- Search by Pokémon name
+- Search by Pokémon type
+- Instant filtering without reload
+
+---
+
+## 🎨 UI Design
+
+- Dark dashboard theme
+- Responsive layout
+- Highlighted headers
+- Hover effects
+- Animated cards
+- Clean typography
+
+---
+
+## ⚡ Performance
+
+- Batched API requests
+- Client-side filtering
+- Zustand store optimization
+- Prevents unnecessary re-renders
+- Sprite fallback handling
+
+---
+
+## 🧪 Error Handling
+
+- Prevents duplicate fetch
+- Handles null sprites
+- Displays fallback images
+- Network error handling
+
+---
+
+## 🔮 Future Improvements
+
+- Sorting by stats
+- Advanced filters
+- Favorites feature
+- Offline support
+- Pagination / Infinite scroll
+- Export to CSV
+
+---
+
+## 👨‍💻 Author
+
+Abdullah Jawed
+Full stack  Developer  
+
+GitHub: https://github.com/abdullahjawed01 
+ 
+
+
+
+
+## 🙏 Acknowledgements
+
+- PokeAPI
+- Next.js Team
+- React Community
+- Tailwind CSS
+- Framer Motion
